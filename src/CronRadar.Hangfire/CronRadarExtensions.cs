@@ -244,8 +244,9 @@ namespace CronRadar.Hangfire
             {
                 try
                 {
-                    return connection.GetRecurringJobs()
-                        .FirstOrDefault(job => string.Equals(job.Id, recurringJobId, StringComparison.Ordinal))
+                    // Reads only this job's hash, so a run costs the same however many recurring jobs exist.
+                    return connection.GetRecurringJobs(new[] { recurringJobId })
+                        .FirstOrDefault()
                         ?.Cron;
                 }
                 catch (Exception ex)

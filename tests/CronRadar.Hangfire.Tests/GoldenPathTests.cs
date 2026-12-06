@@ -82,6 +82,7 @@ public class GoldenPathTests
         var complete = await endpoint.WaitForAsync(request => request.Path.Contains("send-daily-report") && request.Path.Contains("/complete?", StringComparison.Ordinal));
         Assert.Equal(QueryValue(start.Path, "run_id"), QueryValue(complete.Path, "run_id"));
         Assert.False(string.IsNullOrWhiteSpace(QueryValue(start.Path, "run_id")));
+        Assert.Equal("0 9 * * *", QueryValue(start.Path, "schedule"));
         Assert.Contains("records_processed", complete.Body);
         Assert.Contains("42", complete.Body);
 
@@ -93,7 +94,14 @@ public class GoldenPathTests
         Assert.False(endpoint.Any(request => request.Path.Contains("retry-safe-report") && request.Path.Contains("/fail")));
         Assert.Equal("1", QueryValue(retryComplete.Path, "attempt"));
 
+        // A schedule changed while the host runs is reported from the next run, not a cached copy.
+        RecurringJob.AddOrUpdate<ExampleJobs>(
+            "terminal-failure",
+            jobs => jobs.TerminalFailure(),
+            "30 11 * * *");
         recurringJobs.TriggerJob("terminal-failure");
+        var terminalStart = await endpoint.WaitForAsync(request => request.Path.Contains("terminal-failure") && request.Path.Contains("/start?", StringComparison.Ordinal));
+        Assert.Equal("30 11 * * *", QueryValue(terminalStart.Path, "schedule"));
         await endpoint.WaitForAsync(request => request.Path.Contains("terminal-failure") && request.Path.Contains("/fail"));
 
         // A recurring-job ID over 100 characters reports under the same shortened key it was synced with.
