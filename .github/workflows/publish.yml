@@ -7,12 +7,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing release tag to publish, such as v0.2.2
+        description: Existing release tag to publish, such as v0.2.3
         required: true
 
 env:
   # The project references ../cronradar-dotnet, so CI checks the base SDK out beside it at this release.
-  CRONRADAR_BASE_TAG: v1.0.15
+  CRONRADAR_BASE_TAG: v1.0.16
 
 jobs:
   publish:
