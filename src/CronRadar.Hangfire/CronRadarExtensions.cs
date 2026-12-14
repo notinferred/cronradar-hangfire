@@ -124,7 +124,8 @@ namespace CronRadar.Hangfire
 
                         // Signal job start - API will auto-register if monitor doesn't exist (self-healing)
                         var attempt = context.GetJobParameter<int>("RetryCount");
-                        CronRadar.StartJob(monitorKey, schedule, _apiKey, context.BackgroundJob.Id, attempt);
+                        // Hangfire's scheduler requires both day fields to match, so say so rather than rely on the server's default
+                        CronRadar.StartJob(monitorKey, schedule, _apiKey, context.BackgroundJob.Id, attempt, DayMatching.Both);
                     }
                 }
                 catch (Exception ex)

@@ -43,7 +43,8 @@ namespace CronRadar.Hangfire
                         {
                             Key = CronRadarKeyNormalizer.Normalize(job.Id),
                             Name = Humanize(job.Id),
-                            Schedule = job.Cron
+                            Schedule = job.Cron,
+                            DayMatching = DayMatching.Both
                         });
                     }
                 }
