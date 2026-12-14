@@ -75,6 +75,10 @@ public class GoldenPathTests
         Assert.DoesNotContain("cronradar:reconcile", sync.Body);
         Assert.Contains($"\"{ShortenedLongKey}\"", sync.Body);
         Assert.DoesNotContain(LongRecurringJobId, sync.Body);
+        Assert.Equal(
+            new[] { "both" },
+            System.Text.Json.JsonDocument.Parse(sync.Body).RootElement.GetProperty("monitors").EnumerateArray()
+                .Select(monitor => monitor.GetProperty("dayMatching").GetString()).Distinct().ToArray());
 
         var recurringJobs = new RecurringJobManager(JobStorage.Current);
         recurringJobs.TriggerJob("send-daily-report");
@@ -83,6 +87,7 @@ public class GoldenPathTests
         Assert.Equal(QueryValue(start.Path, "run_id"), QueryValue(complete.Path, "run_id"));
         Assert.False(string.IsNullOrWhiteSpace(QueryValue(start.Path, "run_id")));
         Assert.Equal("0 9 * * *", QueryValue(start.Path, "schedule"));
+        Assert.Equal("both", QueryValue(start.Path, "dayMatching"));
         Assert.Contains("records_processed", complete.Body);
         Assert.Contains("42", complete.Body);
 

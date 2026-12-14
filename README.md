@@ -244,6 +244,7 @@ Run the old and new deployment through one normal recurring-job execution, confi
 - Startup reconciliation declares the authoritative set of current Hangfire recurring jobs.
 - Periodic reconciliation catches jobs added after startup and schedule changes made while the host is running.
 - `[SkipMonitor]` jobs are omitted from the declared set and execution telemetry.
+- Every declaration and schedule-carrying start signal sends `dayMatching: both`, because Hangfire runs a schedule that restricts both day-of-month and day-of-week only when both match. This needs the `CronRadar` base package that supports `dayMatching` (1.0.16 or later).
 - A successful reconciliation is authoritative: removed jobs are paused immediately rather than billing or alerting indefinitely. Reappearing jobs resume automatically unless the customer paused them.
 - The package's own `cronradar:reconcile` recurring job is internal integration work and is not a customer automation.
 

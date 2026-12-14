@@ -17,7 +17,7 @@ namespace CronRadar.Hangfire
     public class CronRadarHangfireReconciler
     {
         private const string Source = "hangfire";
-        private const string Version = "0.2.2";
+        private const string Version = "0.2.3";
 
         // Public so Hangfire's recurring job can invoke it via the job activator.
         [SkipMonitor]
@@ -43,7 +43,8 @@ namespace CronRadar.Hangfire
                         {
                             Key = CronRadarKeyNormalizer.Normalize(job.Id),
                             Name = Humanize(job.Id),
-                            Schedule = job.Cron
+                            Schedule = job.Cron,
+                            DayMatching = DayMatching.Both
                         });
                     }
                 }
