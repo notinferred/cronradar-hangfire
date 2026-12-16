@@ -10,6 +10,8 @@ Monitor Hangfire recurring jobs automatically: synchronize the recurring-job reg
 dotnet add package CronRadar.Hangfire
 ```
 
+Targets .NET Standard 2.0 and .NET 6 through .NET 11. The same startup call works on all targets.
+
 ## Setup
 
 Set the application API key in your deployment environment:

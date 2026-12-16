@@ -7,12 +7,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing release tag to publish, such as v0.2.3
+        description: Existing release tag to publish, such as v0.2.4
         required: true
 
 env:
   # The project references ../cronradar-dotnet, so CI checks the base SDK out beside it at this release.
-  CRONRADAR_BASE_TAG: v1.0.16
+  CRONRADAR_BASE_TAG: v1.0.18
 
 jobs:
   publish:
@@ -24,28 +24,32 @@ jobs:
       run:
         working-directory: cronradar-hangfire
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ inputs.tag || github.ref }}
           path: cronradar-hangfire
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: notinferred/cronradar-dotnet
           ref: ${{ env.CRONRADAR_BASE_TAG }}
           path: cronradar-dotnet
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: |
-            9.0.x
             10.0.x
+            11.0.x
 
       - name: Check the tag matches the package version
         run: |
           tag="${{ inputs.tag || github.ref_name }}"
           version="$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' src/CronRadar.Hangfire/CronRadar.Hangfire.csproj | head -1)"
           test "v$version" = "$tag" || { echo "Tag $tag does not match version $version"; exit 1; }
+
+      - name: Test the release
+        run: |
+          dotnet test tests/CronRadar.Hangfire.Tests/CronRadar.Hangfire.Tests.csproj -c Release
 
       - name: Pack
         run: |
